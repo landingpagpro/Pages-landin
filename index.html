@@ -1184,6 +1184,125 @@
       line-height: 1.6;
     }
 
+    .platform-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 4px;
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+
+    .platform-tab-btn {
+      flex: 1;
+      min-width: 110px;
+      min-height: 40px;
+      padding: 8px 12px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: #374151;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .platform-tab-btn.active {
+      background: #ffffff;
+      color: #111111;
+      border-color: #d1d5db;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+
+    .platform-mode-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .platform-mode-btn {
+      flex: 1;
+      min-width: 150px;
+      min-height: 38px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: #374151;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .platform-mode-btn.active {
+      border-color: #7c3aed;
+      background: #f5f3ff;
+      color: #5b21b6;
+    }
+
+    .platform-summary-note {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      line-height: 1.65;
+    }
+
+    .platform-code-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #4b5563;
+    }
+
+    .platform-code-box {
+      width: 100%;
+      height: 148px;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      background: #f9fafb;
+      color: #111111;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.5;
+      direction: ltr;
+      text-align: left;
+      resize: vertical;
+      white-space: pre;
+    }
+
+    .platform-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      margin-bottom: 14px;
+    }
+
+    .platform-steps-heading {
+      margin: 0 0 8px 0;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #111111;
+    }
+
     /* Live Landing Page Preview Styles (scoped under .lp-doc) */
     .lp-doc {
       background: #ffffff;
@@ -2087,6 +2206,9 @@
           <button type="button" id="downloadHtmlBtn" class="btn btn-grad" style="width: 100%;" data-i18n="btnDownloadHtml">
             Download Standalone Landing Page (product.html)
           </button>
+          <button type="button" id="openPlatformExportBtn" class="btn" style="width: 100%; margin-top: 8px; min-height: 42px; font-weight: 800;" data-i18n="btnPlatformExport">
+            Add to Shopify, YouCan &amp; Other Platforms
+          </button>
         </div>
       </div>
     </section>
@@ -2150,6 +2272,49 @@
           Download Standalone Landing Page (product.html)
         </button>
         <button type="button" id="closeDomainHelpFooterBtn" class="btn btn-sm" data-i18n="btnClose">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Multi-Platform Export Modal (Shopify / YouCan / WordPress / Other) -->
+  <div id="platformExportModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="platformExportModalTitle">
+    <div class="modal-card" style="max-width: 740px;">
+      <div class="modal-header">
+        <h3 id="platformExportModalTitle" class="modal-title" data-i18n="platformModalTitle">Add Landing Page to Shopify, YouCan &amp; Other Platforms</h3>
+        <button type="button" id="closePlatformExportBtn" class="btn btn-sm" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="platformTabsGroup" class="platform-tabs" role="tablist">
+          <button type="button" class="platform-tab-btn active" role="tab" aria-selected="true" data-platform="shopify">Shopify</button>
+          <button type="button" class="platform-tab-btn" role="tab" aria-selected="false" data-platform="youcan">YouCan</button>
+          <button type="button" class="platform-tab-btn" role="tab" aria-selected="false" data-platform="other" data-i18n="platformTabOther">WordPress / Other</button>
+        </div>
+
+        <div id="platformModeGroup" class="platform-mode-row">
+          <button type="button" class="platform-mode-btn active" data-embed-mode="code" data-i18n="platformModeCode">Direct Embed Code (HTML / Liquid)</button>
+          <button type="button" class="platform-mode-btn" data-embed-mode="iframe" data-i18n="platformModeIframe">Auto-Sync Embed (Iframe Link)</button>
+        </div>
+
+        <p id="platformSummaryNote" class="platform-summary-note"></p>
+
+        <div class="platform-code-meta">
+          <span id="platformCodeLabel"></span>
+          <span id="platformCodeSize" style="font-variant-numeric: tabular-nums;"></span>
+        </div>
+        <textarea id="platformCodeTextarea" class="platform-code-box" readonly spellcheck="false"></textarea>
+
+        <div class="platform-actions-row">
+          <button type="button" id="copyPlatformCodeBtn" class="btn btn-grad btn-sm" data-i18n="btnCopyPlatformCode">Copy Code</button>
+          <button type="button" id="downloadShopifyLiquidBtn" class="btn btn-sm" style="display:none;" data-i18n="btnDownloadShopifyLiquid">Download Shopify Section (.liquid)</button>
+          <button type="button" id="downloadPlatformHtmlBtn" class="btn btn-sm" data-i18n="btnDownloadPlatformHtml">Download Section HTML</button>
+        </div>
+
+        <h4 class="platform-steps-heading" data-i18n="platformStepsTitle">How to add it to your store</h4>
+        <div id="platformGuideSteps"></div>
+      </div>
+      <div class="modal-footer">
+        <span id="platformFooterTip" style="font-size: 12px; font-weight: 700; color: #4b5563;"></span>
+        <button type="button" id="closePlatformExportFooterBtn" class="btn btn-sm" data-i18n="btnClose">Close</button>
       </div>
     </div>
   </div>
@@ -2307,7 +2472,16 @@
           labelFcTime: "Delivery Time",
           labelFcFree: "Free Shipping",
           labelFcCod: "Cash on Delivery",
-          labelFcPrivacy: "Privacy Policy"
+          labelFcPrivacy: "Privacy Policy",
+          btnPlatformExport: "Add to Shopify, YouCan & Other Platforms",
+          platformModalTitle: "Add Landing Page to Shopify, YouCan & Other Platforms",
+          platformTabOther: "WordPress / Other",
+          platformModeCode: "Direct Embed Code (HTML / Liquid)",
+          platformModeIframe: "Auto-Sync Embed (Iframe Link)",
+          btnCopyPlatformCode: "Copy Code",
+          btnDownloadShopifyLiquid: "Download Shopify Section (.liquid)",
+          btnDownloadPlatformHtml: "Download Embed HTML",
+          platformStepsTitle: "How to add it to your store"
         },
         ar: {
           btnSaveHeader: "💾 حفظ الرابط",
@@ -2429,7 +2603,16 @@
           labelFcTime: "مدة التوصيل",
           labelFcFree: "التوصيل المجاني",
           labelFcCod: "الدفع عند الاستلام",
-          labelFcPrivacy: "سياسة الخصوصية"
+          labelFcPrivacy: "سياسة الخصوصية",
+          btnPlatformExport: "إضافة إلى Shopify و YouCan والمنصات الأخرى",
+          platformModalTitle: "إضافة صفحة الهبوط إلى Shopify و YouCan والمنصات الأخرى",
+          platformTabOther: "WordPress / منصات أخرى",
+          platformModeCode: "كود التضمين المباشر (HTML / Liquid)",
+          platformModeIframe: "تضمين متزامن تلقائياً (Iframe)",
+          btnCopyPlatformCode: "نسخ الكود",
+          btnDownloadShopifyLiquid: "تحميل قسم شوبيفاي (landing-page-pro.liquid)",
+          btnDownloadPlatformHtml: "تحميل ملف التضمين HTML",
+          platformStepsTitle: "طريقة الإضافة إلى متجرك"
         },
         fr: {
           btnSaveHeader: "💾 Enregistrer le lien",
@@ -2551,7 +2734,16 @@
           labelFcTime: "Délai de livraison",
           labelFcFree: "Livraison gratuite",
           labelFcCod: "Paiement à la livraison",
-          labelFcPrivacy: "Politique de confidentialité"
+          labelFcPrivacy: "Politique de confidentialité",
+          btnPlatformExport: "Ajouter à Shopify, YouCan et autres plateformes",
+          platformModalTitle: "Ajouter la page à Shopify, YouCan et autres plateformes",
+          platformTabOther: "WordPress / Autres",
+          platformModeCode: "Code d'intégration direct (HTML / Liquid)",
+          platformModeIframe: "Intégration synchronisée (Iframe)",
+          btnCopyPlatformCode: "Copier le code",
+          btnDownloadShopifyLiquid: "Télécharger section Shopify (.liquid)",
+          btnDownloadPlatformHtml: "Télécharger le fichier HTML",
+          platformStepsTitle: "Comment l'ajouter à votre boutique"
         }
       };
 
@@ -3188,11 +3380,27 @@
       var domainHelpBtn = document.getElementById("domainHelpBtn");
       var domainLinkFeedback = document.getElementById("domainLinkFeedback");
       var downloadHtmlBtn = document.getElementById("downloadHtmlBtn");
+      var openPlatformExportBtn = document.getElementById("openPlatformExportBtn");
       var domainHelpModal = document.getElementById("domainHelpModal");
       var domainHelpModalBody = document.getElementById("domainHelpModalBody");
       var closeDomainHelpBtn = document.getElementById("closeDomainHelpBtn");
       var closeDomainHelpFooterBtn = document.getElementById("closeDomainHelpFooterBtn");
       var domainHelpDownloadBtn = document.getElementById("domainHelpDownloadBtn");
+
+      var platformExportModal = document.getElementById("platformExportModal");
+      var closePlatformExportBtn = document.getElementById("closePlatformExportBtn");
+      var closePlatformExportFooterBtn = document.getElementById("closePlatformExportFooterBtn");
+      var platformTabsGroup = document.getElementById("platformTabsGroup");
+      var platformModeGroup = document.getElementById("platformModeGroup");
+      var platformSummaryNote = document.getElementById("platformSummaryNote");
+      var platformCodeLabel = document.getElementById("platformCodeLabel");
+      var platformCodeSize = document.getElementById("platformCodeSize");
+      var platformCodeTextarea = document.getElementById("platformCodeTextarea");
+      var copyPlatformCodeBtn = document.getElementById("copyPlatformCodeBtn");
+      var downloadShopifyLiquidBtn = document.getElementById("downloadShopifyLiquidBtn");
+      var downloadPlatformHtmlBtn = document.getElementById("downloadPlatformHtmlBtn");
+      var platformGuideSteps = document.getElementById("platformGuideSteps");
+      var platformFooterTip = document.getElementById("platformFooterTip");
 
       var workspace = document.getElementById("workspace");
       var deviceToggleBtn = document.getElementById("deviceToggleBtn");
@@ -3963,6 +4171,213 @@
         );
       }
 
+      function generateScopedPlatformEmbedHtml() {
+        var lp = LP_I18N[state.lang];
+        var th = getActiveTheme();
+        var productName = getEffectiveProductName();
+        var scopeId = "lpProEmbed";
+        var boxId = "lpEmbedOrderBox";
+        var formId = "lpEmbedOrderForm";
+        var confirmId = "lpEmbedOrderConfirm";
+
+        var bodyHtml = buildLandingBodyHtml(true)
+          .replace(/id="lpExportOrderBox"/g, 'id="' + boxId + '"')
+          .replace(/href="#lpExportOrderBox"/g, 'href="#' + boxId + '"')
+          .replace(/id="lpExportOrderForm"/g, 'id="' + formId + '"')
+          .replace(/id="lpExportOrderConfirm"/g, 'id="' + confirmId + '"');
+
+        var pfx = "#" + scopeId;
+        var scopedCss =
+          pfx + "," + pfx + " *," + pfx + " *::before," + pfx + " *::after{box-sizing:border-box}" +
+          pfx + "{margin:0;padding:0;width:100%;overflow-x:hidden;background:" + th.pageBg + ";color:" + th.descColor + ";font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Roboto,Tahoma,Arial,sans-serif;font-weight:700;line-height:1.85;-webkit-font-smoothing:antialiased;border-radius:12px}" +
+          pfx + " .lp-doc{min-height:auto;width:100%;overflow-x:hidden;padding-bottom:8px}" +
+          pfx + " .lp-header{padding:14px 18px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:18px}" +
+          pfx + " .lp-ornament{display:flex;justify-content:center;padding:12px 18px 0}" +
+          pfx + " .lp-container{max-width:760px;margin:0 auto;padding:22px 18px 36px}" +
+          pfx + " .lp-product-card{border-radius:16px;padding:24px 18px;margin-bottom:18px;text-align:center}" +
+          pfx + " .lp-showcase-card{border-radius:16px;padding:20px;margin-bottom:18px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,0.05)}" +
+          pfx + " .lp-title{margin:0 0 8px 0;font-weight:900;line-height:1.3;text-align:center;letter-spacing:normal;text-transform:none}" +
+          pfx + " .lp-price-text{margin:0 0 16px 0;font-weight:900;line-height:1.25;text-align:center}" +
+          pfx + " .lp-center{text-align:center}" +
+          pfx + " .lp-gallery{display:flex;flex-direction:column;align-items:center;gap:14px;margin:12px 0 16px}" +
+          pfx + " .lp-gallery img{display:block;height:auto;max-width:100%;border-radius:12px;object-fit:cover}" +
+          pfx + " .lp-desc{line-height:1.9;margin:0 0 18px 0;font-weight:700;white-space:normal;word-break:break-word;text-align:start}" +
+          pfx + " .lp-desc strong," + pfx + " .lp-desc b{font-weight:900}" +
+          pfx + " .lp-desc p," + pfx + " .lp-desc div{margin:0 0 10px 0}" +
+          pfx + " .lp-desc ul," + pfx + " .lp-desc ol{margin:8px 0 12px 0;padding:0 18px;list-style-position:inside;text-align:inherit}" +
+          pfx + " .lp-desc li{margin-bottom:5px;text-align:inherit}" +
+          pfx + " .lp-desc img," + pfx + " .lp-desc video{display:block;max-width:100%;height:auto;border-radius:12px;margin:12px auto}" +
+          pfx + " .lp-desc iframe{display:block;max-width:100%;aspect-ratio:16/9;height:auto;border-radius:12px;margin:12px auto}" +
+          pfx + " .lp-delivery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px 0}" +
+          pfx + " .lp-delivery-grid.cols-1{grid-template-columns:1fr}" +
+          pfx + " .lp-delivery-grid.cols-2{grid-template-columns:repeat(2,1fr)}" +
+          pfx + " .lp-delivery-grid.cols-3{grid-template-columns:repeat(3,1fr)}" +
+          pfx + " .lp-delivery-box{border-radius:10px;padding:12px 10px;text-align:center}" +
+          pfx + " .lp-delivery-box.is-pill{border-radius:999px;padding:9px 10px}" +
+          pfx + " .lp-delivery-label{font-size:14px;font-weight:900;display:block;margin-top:4px}" +
+          pfx + " .lp-cta-jump{display:block;width:100%;padding:15px 18px;border-radius:12px;font-size:17px;font-weight:900;text-align:center;text-decoration:none;margin-bottom:24px;box-shadow:0 4px 14px rgba(0,0,0,0.1)}" +
+          pfx + " .lp-order-box{border-radius:16px;padding:22px 18px;margin-bottom:28px}" +
+          pfx + " .lp-order-heading{margin:0 0 16px 0;font-size:22px;font-weight:900;text-align:center;letter-spacing:normal;text-transform:none}" +
+          pfx + " .lp-form-field{margin-bottom:12px;text-align:start}" +
+          pfx + " .lp-form-field label{display:block;font-size:15px;font-weight:900;margin-bottom:5px}" +
+          pfx + " .lp-form-field input{width:100%;margin:0;padding:12px 13px;border-radius:8px;font-size:16px;font-weight:700;font-family:inherit;line-height:1.4;appearance:none;-webkit-appearance:none}" +
+          pfx + " .lp-order-submit{width:100%;margin-top:8px;padding:14px 18px;border:none;border-radius:10px;font-size:17px;font-weight:900;cursor:pointer;font-family:inherit;text-transform:none;letter-spacing:normal}" +
+          pfx + " .lp-order-confirm{margin-top:12px;padding:14px;border-radius:10px;background:#f0fdf4;border:1px solid #86efac;color:#111111;font-size:15px;font-weight:800;text-align:center;display:none}" +
+          pfx + " .lp-send-choice-title{margin:0 0 4px 0;font-size:16px;font-weight:900;color:#111111}" +
+          pfx + " .lp-send-choice-sub{margin:0 0 12px 0;font-size:13px;font-weight:700;color:#475569}" +
+          pfx + " .lp-send-choice-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}" +
+          pfx + " .lp-send-choice-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 16px;border-radius:10px;color:#ffffff;font-size:14.5px;font-weight:900;text-decoration:none;cursor:pointer;transition:transform 0.15s ease,opacity 0.15s ease}" +
+          pfx + " .lp-send-choice-btn:hover{opacity:0.9;transform:translateY(-1px)}" +
+          pfx + " .lp-send-wa{background:#16a34a}" +
+          pfx + " .lp-send-email{background:#2563eb}" +
+          pfx + " .lp-send-ig{background:linear-gradient(135deg,#e1306c 0%,#833ab4 100%)}" +
+          pfx + " .lp-send-store{background:#0f172a}" +
+          pfx + " .lp-confirm-copied{margin-top:8px;font-size:13px;font-weight:700;color:#166534}" +
+          pfx + " .lp-reviews-section{margin-bottom:28px}" +
+          pfx + " .lp-section-title{margin:0 0 14px 0;font-size:21px;font-weight:900;text-align:center;letter-spacing:normal;text-transform:none}" +
+          pfx + " .lp-reviews-list{display:grid;grid-template-columns:1fr;gap:10px}" +
+          pfx + " .lp-review-card{border-radius:10px;padding:14px}" +
+          pfx + " .lp-review-stars{font-size:17px;font-weight:900;margin-bottom:4px}" +
+          pfx + " .lp-review-author{font-weight:900;font-size:15px}" +
+          pfx + " .lp-review-body{margin:5px 0 0 0;font-size:16px;font-weight:700;line-height:1.75}" +
+          pfx + " .lp-contact-footer{padding-top:18px;text-align:center}" +
+          pfx + " .lp-contact-items{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;font-size:15px;font-weight:800}" +
+          pfx + " .lp-contact-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 16px;border-radius:999px;border:1px solid #e5e7eb;text-decoration:none;font-weight:800;line-height:1.3;transition:transform 0.15s ease,opacity 0.15s ease}" +
+          pfx + " .lp-contact-link:hover{opacity:0.86;transform:translateY(-1px);text-decoration:none}" +
+          pfx + " .lp-bottom-policies{margin-top:22px;padding-top:18px}" +
+          pfx + " .lp-privacy-box{border-radius:12px;padding:14px 16px;text-align:center}" +
+          pfx + " .lp-privacy-title{margin:0 0 6px 0;font-size:16px;font-weight:900}" +
+          pfx + " .lp-privacy-text{margin:0;font-size:13.5px;font-weight:700;line-height:1.75;opacity:0.92}" +
+          "@media(max-width:640px){" + pfx + " .lp-delivery-grid," + pfx + " .lp-delivery-grid.cols-2," + pfx + " .lp-delivery-grid.cols-3{grid-template-columns:1fr}}";
+
+        var enabledNow = state.enabledContacts || { website: false, whatsapp: false, instagram: true, email: true };
+        var exportChannels = [];
+        var waRawExp = enabledNow.whatsapp ? (state.whatsapp || "").trim() : "";
+        var waDigitsExp = waRawExp.replace(/[^\d]/g, "");
+        if (waDigitsExp) exportChannels.push({ type: "whatsapp", label: lp.whatsappLabel, digits: waDigitsExp });
+        var emailExp = enabledNow.email ? (state.email || "").trim() : "";
+        if (emailExp) exportChannels.push({ type: "email", label: lp.emailLabel, email: emailExp });
+        var igRawExp = enabledNow.instagram ? (state.instagram || "").trim() : "";
+        var igHandleExp = igRawExp.replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/^@+/, "");
+        if (igHandleExp) exportChannels.push({ type: "instagram", label: lp.instagramLabel, url: "https://instagram.com/" + encodeURIComponent(igHandleExp) });
+        var webRawExp = enabledNow.website ? (state.website || "").trim() : "";
+        var webHrefExp = webRawExp ? (/^https?:\/\//i.test(webRawExp) ? webRawExp : "https://" + webRawExp) : "";
+        if (webHrefExp) exportChannels.push({ type: "website", label: lp.websiteLabel, url: webHrefExp });
+
+        var embedScript =
+          "(function(){" +
+            "var root=document.getElementById('" + scopeId + "');" +
+            "if(!root)return;" +
+            "var jump=root.querySelector('.lp-cta-jump');" +
+            "var box=document.getElementById('" + boxId + "');" +
+            "if(jump&&box){jump.addEventListener('click',function(ev){ev.preventDefault();box.scrollIntoView({behavior:'smooth',block:'start'});});}" +
+            "var f=document.getElementById('" + formId + "');" +
+            "var m=document.getElementById('" + confirmId + "');" +
+            "if(!f||!m)return;" +
+            "var channels=" + JSON.stringify(exportChannels) + ";" +
+            "var prod=" + JSON.stringify(productName) + ";" +
+            "var priceStr=" + JSON.stringify(formatPriceOnly()) + ";" +
+            "var cfg=" + JSON.stringify({
+              errMissing: lp.orderErrorMissing,
+              successPrefix: lp.orderSuccessPrefix,
+              successCod: lp.orderSuccessCod,
+              chooseTitle: lp.chooseSendChannelLabel,
+              chooseSub: lp.chooseSendChannelSub,
+              copiedHint: lp.orderCopiedHint,
+              ml: lp.msgLabels
+            }) + ";" +
+            "var icons={" +
+              "whatsapp:'<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z\"/></svg>'," +
+              "email:'<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><polyline points=\"3 7 12 13 21 7\"/></svg>'," +
+              "instagram:'<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/><circle cx=\"17.5\" cy=\"6.5\" r=\"1\" fill=\"currentColor\" stroke=\"none\"/></svg>'," +
+              "website:'<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z\"/><line x1=\"3\" y1=\"6\" x2=\"21\" y2=\"6\"/><path d=\"M16 10a4 4 0 0 1-8 0\"/></svg>'" +
+            "};" +
+            "function showThanks(n,q,c,copied){" +
+              "m.style.display='block';m.style.background='#f0fdf4';m.style.borderColor='#86efac';m.style.color='#111111';" +
+              "m.innerHTML='';" +
+              "var d=document.createElement('div');d.textContent=cfg.successPrefix+' '+n+' ('+q+') — '+c+' — '+cfg.successCod;m.appendChild(d);" +
+              "if(copied){var h=document.createElement('div');h.className='lp-confirm-copied';h.textContent=cfg.copiedHint;m.appendChild(h);}" +
+              "f.reset();" +
+            "}" +
+            "f.addEventListener('submit',function(e){" +
+              "e.preventDefault();" +
+              "var fd=new FormData(f);" +
+              "var n=(fd.get('fullName')||'').toString().trim();" +
+              "var p=(fd.get('phone')||'').toString().trim();" +
+              "var c=(fd.get('city')||'').toString().trim();" +
+              "var a=(fd.get('address')||'').toString().trim();" +
+              "var q=(fd.get('quantity')||'1').toString().trim();" +
+              "if(!n||!p||!c||!a){m.style.display='block';m.style.background='#fef2f2';m.style.borderColor='#fca5a5';m.style.color='#991b1b';m.textContent=cfg.errMissing;return;}" +
+              "if(!channels||channels.length===0){showThanks(n,q,c,false);return;}" +
+              "var msg=cfg.ml.product+': '+prod+' ('+priceStr+')\\n'+cfg.ml.name+': '+n+'\\n'+cfg.ml.phone+': '+p+'\\n'+cfg.ml.city+': '+c+'\\n'+cfg.ml.address+': '+a+'\\n'+cfg.ml.qty+': '+q;" +
+              "m.style.display='block';m.style.background='#f8fafc';m.style.borderColor='#cbd5e1';m.style.color='#111111';m.innerHTML='';" +
+              "var tEl=document.createElement('div');tEl.className='lp-send-choice-title';tEl.textContent=cfg.chooseTitle;m.appendChild(tEl);" +
+              "var sEl=document.createElement('div');sEl.className='lp-send-choice-sub';sEl.textContent=cfg.chooseSub;m.appendChild(sEl);" +
+              "var gEl=document.createElement('div');gEl.className='lp-send-choice-grid';" +
+              "channels.forEach(function(ch){" +
+                "var btn=document.createElement('a');" +
+                "btn.className='lp-send-choice-btn '+(ch.type==='whatsapp'?'lp-send-wa':ch.type==='email'?'lp-send-email':ch.type==='instagram'?'lp-send-ig':'lp-send-store');" +
+                "btn.innerHTML=(icons[ch.type]||'')+'<span></span>';" +
+                "btn.querySelector('span').textContent=ch.label;" +
+                "if(ch.type==='whatsapp'){btn.href='https://wa.me/'+ch.digits+'?text='+encodeURIComponent(msg);btn.target='_blank';btn.rel='noopener noreferrer';}" +
+                "else if(ch.type==='email'){btn.href='mailto:'+ch.email+'?subject='+encodeURIComponent(prod+' - '+n)+'&body='+encodeURIComponent(msg);}" +
+                "else{btn.href=ch.url;btn.target='_blank';btn.rel='noopener noreferrer';}" +
+                "btn.addEventListener('click',function(){" +
+                  "var needCopy=(ch.type==='instagram'||ch.type==='website');" +
+                  "if(needCopy&&navigator.clipboard&&navigator.clipboard.writeText){try{navigator.clipboard.writeText(msg);}catch(err){}}" +
+                  "setTimeout(function(){showThanks(n,q,c,needCopy);},80);" +
+                "});" +
+                "gEl.appendChild(btn);" +
+              "});" +
+              "m.appendChild(gEl);" +
+            "});" +
+          "})();";
+
+        return (
+          '<link rel="preconnect" href="https://fonts.googleapis.com" />' +
+          '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />' +
+          '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&display=swap" />' +
+          '<style>' + scopedCss + "</style>" +
+          '<div id="' + scopeId + '" dir="' + lp.dir + '">' +
+            bodyHtml +
+          "</div>" +
+          "<script>" + embedScript + "<" + "/script>"
+        );
+      }
+
+      function generateShopifyLiquidSection() {
+        var safeContent = generateScopedPlatformEmbedHtml()
+          .replace(/\{\{/g, "&#123;&#123;")
+          .replace(/\{%/g, "&#123;%");
+        var schema = JSON.stringify({
+          name: "Landing Page Pro",
+          tag: "section",
+          class: "landing-page-pro-section",
+          settings: [],
+          presets: [{ name: "Landing Page Pro" }]
+        }, null, 2);
+
+        return (
+          "{% comment %} Generated by Landing Page Pro {% endcomment %}\n" +
+          '<div id="shopify-section-{{ section.id }}" class="lp-shopify-section">\n' +
+          safeContent + "\n" +
+          "</div>\n\n" +
+          "{% schema %}\n" +
+          schema + "\n" +
+          "{% endschema %}\n"
+        );
+      }
+
+      function generateIframeEmbedCode() {
+        var liveUrl = currentFreeAdLink || (window.location.origin + "/p/" + encodeURIComponent(ensureStateSlug()));
+        var productName = getEffectiveProductName();
+        return (
+          '<div style="width:100%;max-width:100%;margin:0 auto;">\n' +
+          '  <iframe src="' + escapeHtml(liveUrl) + '" title="' + escapeHtml(productName) + '" style="width:100%;min-height:1100px;height:1450px;border:none;border-radius:12px;display:block;" loading="lazy" allow="clipboard-write"></iframe>\n' +
+          "</div>"
+        );
+      }
+
       function renderLivePreview() {
         previewScrollBox.innerHTML = buildLandingBodyHtml(false);
         var ctaJump = previewScrollBox.querySelector(".lp-cta-jump");
@@ -4375,6 +4790,9 @@
             } else {
               showFreeAdStatus(BUILDER_I18N[state.lang].freeAutoSaved, false);
             }
+            if (platformExportModal && platformExportModal.classList.contains("open") && selectedEmbedMode === "iframe") {
+              renderPlatformExportModal();
+            }
             return res;
           })
           .catch(function () {
@@ -4524,6 +4942,9 @@
         updateControlActiveStates();
         renderImageManager();
         renderReviewsEditor();
+        if (platformExportModal && platformExportModal.classList.contains("open")) {
+          renderPlatformExportModal();
+        }
       }
 
       function renderImageManager() {
@@ -6511,6 +6932,265 @@
         var a = document.createElement("a");
         a.href = dataHref;
         a.download = "product.html";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      });
+
+      var selectedPlatform = "shopify";
+      var selectedEmbedMode = "code";
+
+      function formatBytesLabel(str) {
+        var bytes = new Blob([str || ""]).size;
+        if (bytes < 1024) return bytes + " B";
+        return (bytes / 1024).toFixed(1) + " KB";
+      }
+
+      function renderPlatformExportModal() {
+        var lang = state.lang;
+        var tabBtns = platformTabsGroup.querySelectorAll("button[data-platform]");
+        for (var i = 0; i < tabBtns.length; i++) {
+          var isSel = tabBtns[i].getAttribute("data-platform") === selectedPlatform;
+          tabBtns[i].classList.toggle("active", isSel);
+          tabBtns[i].setAttribute("aria-selected", isSel ? "true" : "false");
+        }
+
+        var modeBtns = platformModeGroup.querySelectorAll("button[data-embed-mode]");
+        for (var j = 0; j < modeBtns.length; j++) {
+          var isModeSel = modeBtns[j].getAttribute("data-embed-mode") === selectedEmbedMode;
+          modeBtns[j].classList.toggle("active", isModeSel);
+        }
+
+        var codeStr = selectedEmbedMode === "iframe"
+          ? generateIframeEmbedCode()
+          : generateScopedPlatformEmbedHtml();
+
+        platformCodeTextarea.value = codeStr;
+        var codeBytes = new Blob([codeStr]).size;
+        platformCodeSize.textContent = formatBytesLabel(codeStr);
+
+        downloadShopifyLiquidBtn.style.display = selectedPlatform === "shopify" ? "inline-flex" : "none";
+        downloadPlatformHtmlBtn.style.display = selectedEmbedMode === "code" ? "inline-flex" : "none";
+
+        var copyContent = {
+          ar: {
+            shopify: {
+              summaryCode: "كود Shopify جاهز ومعزول تماماً لا يؤثر على رأس أو ألوان متجرك. انسخه للصقه في Custom Liquid أو صفحات Shopify (<>)، أو حمّل ملف القسم (.liquid) لإضافته من مخصص القالب.",
+              summaryIframe: "كود تضمين متزامن تلقائياً عبر رابطك المجاني — أي تعديل تجريه هنا ينعكس فوراً في متجر Shopify دون إعادة نسخ الكود.",
+              labelCode: "كود التضمين الجاهز لـ Shopify (Custom Liquid / HTML):",
+              labelIframe: "كود التضمين التلقائي لـ Shopify (Iframe):",
+              steps: [
+                { title: "1. افتح لوحة تحكم Shopify", desc: "من القائمة الرئيسية اختر Online Store -> Pages -> Add page (أو Themes -> Customize لإضافته داخل الصفحة الرئيسية أو صفحة المنتج)." },
+                { title: "2. الصق الكود أو أضف ملف (.liquid)", desc: "للمتجر عبر Custom Liquid أو محرر الصفحة (<>) انسخ الكود بالأعلى والصقه مباشرة. ولإضافته كقسم رسمي في القالب حمّل ملف (.liquid) وأضفه من Edit code -> Sections باسم landing-page-pro." },
+                { title: "3. فعّل الصفحة واحفظ", desc: "من Customize اضغط Add section واختر Landing Page Pro (أو Custom Liquid) ثم اضغط Save." }
+              ]
+            },
+            youcan: {
+              summaryCode: "كود HTML + CSS + JS معزول بالكامل لمتاجر YouCan — يعمل داخل صفحات المتجر أو قسم Custom HTML بدون تعارض مع تصميم قالب يوكان أو سلة الطلب.",
+              summaryIframe: "كود تضمين خفيف ومتزامن تلقائياً مع صفحتك السحابية في YouCan — مثالي إذا كانت لديك صور كثيرة أو كنت تعدل السعر والوصف باستمرار.",
+              labelCode: "كود صفحة الهبوط الجاهز لـ YouCan:",
+              labelIframe: "كود التضمين التلقائي لـ YouCan (Iframe):",
+              steps: [
+                { title: "1. انسخ الكود من الأعلى", desc: "اختر كود التضمين المباشر (أو التضمين التلقائي Iframe ليتحدث تلقائياً)، ثم اضغط على «نسخ الكود»." },
+                { title: "2. افتح متجر YouCan وأضف صفحة أو قسماً", desc: "في لوحة تحكم YouCan انتقل إلى Store -> Pages -> Add Page (أو إلى Theme Customizer -> Custom HTML section)." },
+                { title: "3. بدّل إلى عرض الكود (<>) والصق", desc: "اضغط على أيقونة الكود المصدري (<>) في المحرر، الصق الكود ثم احفظ وانشر الصفحة وشارك رابطها في إعلاناتك." }
+              ]
+            },
+            other: {
+              summaryCode: "كود تضمين شامل ومعزول يعمل على WordPress و WooCommerce و LightFunnels و Wix و Webflow وأي موقع يدعم إدراج HTML.",
+              summaryIframe: "كود Iframe متجاوب يربط صفحتك المنشورة مباشرة داخل أي منصة ويب أو منشئ صفحات مع تحديث تلقائي فوري.",
+              labelCode: "كود التضمين الشامل (HTML + CSS + JS):",
+              labelIframe: "كود التضمين التلقائي الشامل (Iframe):",
+              steps: [
+                { title: "1. في WordPress / Elementor / WooCommerce", desc: "أضف مكوّن «Custom HTML» (أو Elementor HTML Widget) داخل الصفحة أو وصف المنتج ثم الصق الكود واضغط تحديث." },
+                { title: "2. في LightFunnels / Wix / Webflow", desc: "اسحب عنصر Embed / Custom HTML إلى مساحة الصفحة، الصق الكود واحفظ التغييرات." },
+                { title: "3. ربط الطلبات بمتجرك", desc: "فعّل خيار «المتجر» أو «الواتساب» في قسم معلومات التواصل بالأعلى لتوجيه الزبون مباشرة إلى متجرك أو واتساب عند تأكيد الطلب." }
+              ]
+            },
+            largeHint: "ملاحظة: الكود المباشر يحتوي على الصور مدمجة (حجمه " + formatBytesLabel(codeStr) + "). إذا وضع محرر المتجر حداً لطول النص، اختر «تضمين متزامن تلقائياً (Iframe)» بالأعلى.",
+            readyHint: "تلميح: تأكد من تفعيل الواتساب أو رابط المتجر في «معلومات التواصل» لاستقبال طلبات الزبائن مباشرة."
+          },
+          en: {
+            shopify: {
+              summaryCode: "Self-contained, CSS-scoped Shopify code that will never override your theme header or styles. Paste into Custom Liquid / Shopify Pages (<>), or download the (.liquid) section for Theme Customizer.",
+              summaryIframe: "Lightweight auto-sync embed powered by your Free Link — any edits made here reflect automatically on your Shopify store.",
+              labelCode: "Shopify Ready Embed Code (Custom Liquid / HTML):",
+              labelIframe: "Shopify Auto-Sync Embed (Iframe):",
+              steps: [
+                { title: "1. Open Shopify Admin", desc: "Go to Online Store -> Pages -> Add page (<> Show HTML) or open Themes -> Customize." },
+                { title: "2. Paste Code or Install (.liquid) Section", desc: "Copy the code above to paste directly into a Custom Liquid block or Page HTML (<>). Or download the (.liquid) file above and upload/paste it under Edit code -> Sections -> landing-page-pro." },
+                { title: "3. Save & Publish", desc: "In Theme Customizer, click Add section -> Landing Page Pro (or Custom Liquid) on your page or product template, then Save." }
+              ]
+            },
+            youcan: {
+              summaryCode: "Scoped HTML + CSS + JS built cleanly for YouCan stores — works in YouCan Pages (<> Code View) or Custom HTML sections without breaking your YouCan theme.",
+              summaryIframe: "Lightweight auto-sync Iframe embed for YouCan — ideal if you uploaded several photos or update your price/offer frequently.",
+              labelCode: "YouCan Ready Embed Code:",
+              labelIframe: "YouCan Auto-Sync Embed (Iframe):",
+              steps: [
+                { title: "1. Copy the code above", desc: "Choose Direct Embed Code (or Auto-Sync Iframe to keep edits synced automatically) and click Copy Code." },
+                { title: "2. Open YouCan Pages or Theme Customizer", desc: "In your YouCan seller dashboard go to Store -> Pages -> Add Page (or Theme -> Custom HTML block)." },
+                { title: "3. Switch to Source Code (<>) & Paste", desc: "Click the source code icon (<>) in the editor, paste the code, save and publish your page." }
+              ]
+            },
+            other: {
+              summaryCode: "Universal scoped HTML embed for WordPress, WooCommerce, LightFunnels, Wix, Webflow, or any platform supporting Custom HTML blocks.",
+              summaryIframe: "Responsive auto-sync Iframe embed linking your cloud landing page directly into any website builder.",
+              labelCode: "Universal Embed Code (HTML + CSS + JS):",
+              labelIframe: "Universal Auto-Sync Embed (Iframe):",
+              steps: [
+                { title: "1. WordPress / WooCommerce / Elementor", desc: "Add a Custom HTML block (or Elementor HTML widget) on your page, paste the code, and publish." },
+                { title: "2. LightFunnels / Wix / Webflow", desc: "Drop an Embed Code / Custom HTML element into your canvas, paste the code, and save." },
+                { title: "3. Route customer orders to your store", desc: "Enable Store URL or WhatsApp under Contact Information in the builder so orders route right where you want." }
+              ]
+            },
+            largeHint: "Note: Inline images make this snippet " + formatBytesLabel(codeStr) + ". If your store editor limits text length, switch to Auto-Sync Embed (Iframe) above.",
+            readyHint: "Tip: Enable Store URL or WhatsApp under Contact Information so order confirmations go straight to your store or WhatsApp."
+          },
+          fr: {
+            shopify: {
+              summaryCode: "Code Shopify isolé qui ne modifie pas l'en-tête ni les styles de votre thème. Collez-le dans Custom Liquid / Pages (<>), ou téléchargez la section (.liquid) pour l'éditeur de thème.",
+              summaryIframe: "Intégration synchronisée automatiquement via votre lien gratuit — chaque modification ici se met à jour sur Shopify.",
+              labelCode: "Code prêt pour Shopify (Custom Liquid / HTML) :",
+              labelIframe: "Intégration Shopify synchronisée (Iframe) :",
+              steps: [
+                { title: "1. Ouvrez l'admin Shopify", desc: "Allez dans Boutique en ligne -> Pages -> Ajouter une page (<>) ou Thèmes -> Personnaliser." },
+                { title: "2. Collez le code ou ajoutez la section (.liquid)", desc: "Copiez le code ci-dessus pour l'utiliser dans un bloc Custom Liquid ou une Page (<>). Ou téléchargez le fichier (.liquid) pour Modifier le code -> Sections -> landing-page-pro." },
+                { title: "3. Enregistrez et publiez", desc: "Dans Thèmes -> Personnaliser, cliquez sur Ajouter une section -> Landing Page Pro (ou Custom Liquid) puis enregistrez." }
+              ]
+            },
+            youcan: {
+              summaryCode: "Code HTML + CSS + JS isolé pour YouCan — fonctionne dans Pages (<>) ou Custom HTML sans casser le design du thème YouCan.",
+              summaryIframe: "Intégration Iframe légère et synchronisée pour YouCan — idéale si vous avez plusieurs images ou modifiez souvent vos offres.",
+              labelCode: "Code prêt pour YouCan :",
+              labelIframe: "Intégration YouCan synchronisée (Iframe) :",
+              steps: [
+                { title: "1. Copiez le code ci-dessus", desc: "Choisissez le code direct (ou Iframe synchronisé) puis cliquez sur Copier le code." },
+                { title: "2. Ouvrez YouCan Pages ou Thème", desc: "Dans votre tableau YouCan, allez dans Boutique -> Pages -> Ajouter une page (ou bloc HTML personnalisé)." },
+                { title: "3. Passez en mode Code (<>) et collez", desc: "Cliquez sur l'icône code source (<>), collez le code, enregistrez et publiez." }
+              ]
+            },
+            other: {
+              summaryCode: "Code universel compatible avec WordPress, WooCommerce, LightFunnels, Wix, Webflow et tout bloc HTML.",
+              summaryIframe: "Intégration Iframe responsive reliée à votre page cloud en temps réel.",
+              labelCode: "Code universel (HTML + CSS + JS) :",
+              labelIframe: "Intégration Iframe universelle :",
+              steps: [
+                { title: "1. WordPress / WooCommerce / Elementor", desc: "Ajoutez un bloc HTML personnalisé (ou widget HTML Elementor), collez le code et publiez." },
+                { title: "2. LightFunnels / Wix / Webflow", desc: "Ajoutez un élément Embed / HTML personnalisé, collez le code et enregistrez." },
+                { title: "3. Connectez vos commandes", desc: "Activez Boutique ou WhatsApp dans Informations de contact pour recevoir les commandes directement." }
+              ]
+            },
+            largeHint: "Note : Les images intégrées pèsent " + formatBytesLabel(codeStr) + ". Si l'éditeur limite la taille, utilisez l'option Iframe ci-dessus.",
+            readyHint: "Astuce : Activez votre lien Boutique ou WhatsApp dans Informations de contact pour recevoir vos commandes."
+          }
+        };
+
+        var lc = copyContent[lang] || copyContent.en;
+        var platCopy = lc[selectedPlatform] || lc.shopify;
+
+        platformSummaryNote.textContent = selectedEmbedMode === "iframe" ? platCopy.summaryIframe : platCopy.summaryCode;
+        platformCodeLabel.textContent = selectedEmbedMode === "iframe" ? platCopy.labelIframe : platCopy.labelCode;
+
+        var stepsHtml = '<ol class="domain-guide-list">';
+        for (var s = 0; s < platCopy.steps.length; s++) {
+          var st = platCopy.steps[s];
+          stepsHtml +=
+            '<li class="domain-guide-step">' +
+              '<h5 class="domain-guide-step-title">' + escapeHtml(st.title) + "</h5>" +
+              '<p class="domain-guide-step-desc">' + escapeHtml(st.desc) + "</p>" +
+            "</li>";
+        }
+        stepsHtml += "</ol>";
+        platformGuideSteps.innerHTML = stepsHtml;
+
+        platformFooterTip.textContent = (selectedEmbedMode === "code" && codeBytes > 90000) ? lc.largeHint : lc.readyHint;
+      }
+
+      function openPlatformExportModal() {
+        if (rebuildTimer) {
+          clearTimeout(rebuildTimer);
+          rebuildTimer = null;
+          saveDraftAndSyncLinks();
+        }
+        if (cloudSyncTimer || !cloudSyncedOnce) {
+          syncFreeLinkNow();
+        }
+        renderPlatformExportModal();
+        platformExportModal.classList.add("open");
+      }
+
+      openPlatformExportBtn.addEventListener("click", openPlatformExportModal);
+
+      closePlatformExportBtn.addEventListener("click", function () {
+        platformExportModal.classList.remove("open");
+      });
+
+      closePlatformExportFooterBtn.addEventListener("click", function () {
+        platformExportModal.classList.remove("open");
+      });
+
+      platformExportModal.addEventListener("click", function (e) {
+        if (e.target === platformExportModal) {
+          platformExportModal.classList.remove("open");
+        }
+      });
+
+      platformTabsGroup.addEventListener("click", function (e) {
+        var target = e.target;
+        if (!(target instanceof HTMLElement)) return;
+        var btn = target.closest("button[data-platform]");
+        if (!btn) return;
+        var plat = btn.getAttribute("data-platform");
+        if (plat === "shopify" || plat === "youcan" || plat === "other") {
+          selectedPlatform = plat;
+          renderPlatformExportModal();
+        }
+      });
+
+      platformModeGroup.addEventListener("click", function (e) {
+        var target = e.target;
+        if (!(target instanceof HTMLElement)) return;
+        var btn = target.closest("button[data-embed-mode]");
+        if (!btn) return;
+        var mode = btn.getAttribute("data-embed-mode");
+        if (mode === "code" || mode === "iframe") {
+          selectedEmbedMode = mode;
+          if (mode === "iframe" && (cloudSyncTimer || !cloudSyncedOnce)) {
+            syncFreeLinkNow();
+          }
+          renderPlatformExportModal();
+        }
+      });
+
+      copyPlatformCodeBtn.addEventListener("click", function () {
+        copyTextToClipboard(
+          platformCodeTextarea.value || "",
+          copyPlatformCodeBtn,
+          BUILDER_I18N[state.lang].btnCopyPlatformCode
+        );
+      });
+
+      downloadShopifyLiquidBtn.addEventListener("click", function () {
+        var liquidCode = generateShopifyLiquidSection();
+        var dataHref = "data:text/plain;charset=utf-8," + encodeURIComponent(liquidCode);
+        var a = document.createElement("a");
+        a.href = dataHref;
+        a.download = "landing-page-pro.liquid";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      });
+
+      downloadPlatformHtmlBtn.addEventListener("click", function () {
+        var htmlCode = generateScopedPlatformEmbedHtml();
+        var fileName = selectedPlatform === "youcan"
+          ? "youcan-landing-page.html"
+          : (selectedPlatform === "shopify" ? "shopify-landing-page.html" : "landing-embed.html");
+        var dataHref = "data:text/html;charset=utf-8," + encodeURIComponent(htmlCode);
+        var a = document.createElement("a");
+        a.href = dataHref;
+        a.download = fileName;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);

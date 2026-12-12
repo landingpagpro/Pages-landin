@@ -1,6 +1,7 @@
 import "dotenv/config";
 import express from "express";
 import type { Request, Response } from "express";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -60,6 +61,61 @@ async function handleRenderPublishedPage(req: Request, res: Response, rawSlug: s
 async function startServer(): Promise<void> {
   const app = express();
   app.use(express.json({ limit: "12mb" }));
+
+  function resolvePromoVideoPath(fileName = "landing-page-pro-promo.mp4"): string | null {
+    const candidates = [
+      path.resolve(__dirname, "public", fileName),
+      path.resolve(__dirname, "dist", fileName),
+    ];
+    for (const candidate of candidates) {
+      if (fs.existsSync(candidate)) return candidate;
+    }
+    return null;
+  }
+
+  app.get("/download-promo-video", (_req: Request, res: Response) => {
+    const videoPath = resolvePromoVideoPath("landing-page-pro-promo.mp4");
+    if (!videoPath) {
+      res.status(404).send("Promotional video not found");
+      return;
+    }
+    res.download(videoPath, "landing-page-pro-promo.mp4", (err) => {
+      if (err && !res.headersSent) {
+        res.status(500).send("Download error");
+      }
+    });
+  });
+
+  app.get("/landing-page-pro-promo.mp4", (_req: Request, res: Response) => {
+    const videoPath = resolvePromoVideoPath("landing-page-pro-promo.mp4");
+    if (!videoPath) {
+      res.status(404).send("Promotional video not found");
+      return;
+    }
+    res.sendFile(videoPath);
+  });
+
+  app.get("/download-promo-video-en", (_req: Request, res: Response) => {
+    const videoPath = resolvePromoVideoPath("landing-page-pro-promo-en.mp4");
+    if (!videoPath) {
+      res.status(404).send("English promotional video not found");
+      return;
+    }
+    res.download(videoPath, "landing-page-pro-promo-en.mp4", (err) => {
+      if (err && !res.headersSent) {
+        res.status(500).send("Download error");
+      }
+    });
+  });
+
+  app.get("/landing-page-pro-promo-en.mp4", (_req: Request, res: Response) => {
+    const videoPath = resolvePromoVideoPath("landing-page-pro-promo-en.mp4");
+    if (!videoPath) {
+      res.status(404).send("English promotional video not found");
+      return;
+    }
+    res.sendFile(videoPath);
+  });
 
   app.get("/p/:slug", async (req: Request, res: Response) => {
     await handleRenderPublishedPage(req, res, String(req.params.slug || ""));

@@ -133,7 +133,7 @@ service cloud.firestore {
         data.description is string && data.description.size() <= 6000 &&
         data.descriptionHtml is string && data.descriptionHtml.size() <= 250000 &&
         data.price is string && data.price.size() >= 1 && data.price.size() <= 32 &&
-        data.currency in ['USD', 'EUR', 'GBP', 'SAR', 'AED', 'MAD'] &&
+        data.currency is string && data.currency.size() == 3 && data.currency.matches('^[A-Z]{3}$') &&
         isValidImagesList(data.images) &&
         data.imageSize in ['full', 'large', 'medium', 'small'] &&
         data.fontSize in ['20', '24', '28'] &&

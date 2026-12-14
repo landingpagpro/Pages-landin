@@ -1787,9 +1787,9 @@
           <button type="button" class="theme-dot-btn" data-theme="royal-indigo" title="نيلي ملكي" aria-label="Royal Indigo" style="background:#4F46E5;"></button>
         </div>
         <div class="lang-switcher" id="langSwitcher" role="group" aria-label="Language">
-          <button type="button" class="lang-opt-btn" data-lang="en">English</button>
-          <button type="button" class="lang-opt-btn" data-lang="ar">العربية</button>
-          <button type="button" class="lang-opt-btn" data-lang="fr">Français</button>
+          <button type="button" class="lang-opt-btn active" data-lang="en" aria-pressed="true">English</button>
+          <button type="button" class="lang-opt-btn" data-lang="ar" aria-pressed="false">العربية</button>
+          <button type="button" class="lang-opt-btn" data-lang="fr" aria-pressed="false">Français</button>
         </div>
         <button type="button" id="saveLinkHeaderBtn" class="btn btn-grad">
           💾 Save Link - حفظ الرابط
@@ -2175,6 +2175,7 @@
               Open Link
             </a>
             <button type="button" id="newFreeLinkBtn" class="btn btn-sm" data-i18n="btnNewFreeLink">+ New Link</button>
+            <button type="button" id="freeLinkPlatformExportBtn" class="btn btn-sm" data-i18n="btnFreeExportPlatforms">Export to Platforms</button>
           </div>
           <div id="freeAdStatusMsg" class="ad-publish-msg" aria-live="polite"></div>
           <p class="helper-note" data-i18n="hintFreeLink">
@@ -2207,7 +2208,7 @@
             Download Standalone Landing Page (product.html)
           </button>
           <button type="button" id="openPlatformExportBtn" class="btn" style="width: 100%; margin-top: 8px; min-height: 42px; font-weight: 800;" data-i18n="btnPlatformExport">
-            Add to Shopify, YouCan &amp; Other Platforms
+            Export to Shopify, YouCan &amp; All Platforms
           </button>
         </div>
       </div>
@@ -2307,6 +2308,7 @@
           <button type="button" id="copyPlatformCodeBtn" class="btn btn-grad btn-sm" data-i18n="btnCopyPlatformCode">Copy Code</button>
           <button type="button" id="downloadShopifyLiquidBtn" class="btn btn-sm" style="display:none;" data-i18n="btnDownloadShopifyLiquid">Download Shopify Section (.liquid)</button>
           <button type="button" id="downloadPlatformHtmlBtn" class="btn btn-sm" data-i18n="btnDownloadPlatformHtml">Download Section HTML</button>
+          <button type="button" id="downloadPlatformZipBtn" class="btn btn-sm" data-i18n="btnDownloadPlatformZip">Download Standalone Package (.zip)</button>
         </div>
 
         <h4 class="platform-steps-heading" data-i18n="platformStepsTitle">How to add it to your store</h4>
@@ -2328,9 +2330,27 @@
         USD: "$",
         EUR: "€",
         GBP: "£",
-        SAR: "SAR",
-        AED: "AED",
-        MAD: "MAD"
+        JPY: "¥",
+        CNY: "¥",
+        TRY: "₺",
+        INR: "₹",
+        KRW: "₩",
+        BRL: "R$",
+        NGN: "₦",
+        CAD: "CA$",
+        AUD: "A$",
+        NZD: "NZ$",
+        HKD: "HK$",
+        SGD: "S$",
+        MXN: "MX$",
+        ZAR: "R",
+        PLN: "zł",
+        THB: "฿",
+        VND: "₫",
+        PHP: "₱",
+        UAH: "₴",
+        ILS: "₪",
+        GHS: "₵"
       };
 
       var CURRENCY_AR_LABELS = {
@@ -2339,17 +2359,145 @@
         GBP: "جنيه إسترليني",
         SAR: "ر.س",
         AED: "د.إ",
-        MAD: "د.م"
+        MAD: "د.م",
+        DZD: "د.ج",
+        TND: "د.ت",
+        EGP: "ج.م",
+        KWD: "د.ك",
+        QAR: "ر.ق",
+        BHD: "د.ب",
+        OMR: "ر.ع",
+        JOD: "د.أ",
+        LBP: "ل.ل",
+        IQD: "د.ع",
+        SYP: "ل.س",
+        YER: "ر.ي",
+        LYD: "د.ل",
+        SDG: "ج.س",
+        MRU: "أوقية",
+        TRY: "ليرة تركية",
+        CAD: "دولار كندي",
+        AUD: "دولار أسترالي",
+        CHF: "فرنك سويسري",
+        JPY: "ين",
+        CNY: "يوان",
+        INR: "روبية",
+        BRL: "ريال برازيلي",
+        RUB: "روبل"
       };
 
       var CURRENCY_FR_SYMBOLS = {
         USD: "$",
         EUR: "€",
         GBP: "£",
-        SAR: "SAR",
-        AED: "AED",
-        MAD: "DH"
+        MAD: "DH",
+        JPY: "¥",
+        CNY: "¥",
+        TRY: "₺",
+        INR: "₹",
+        KRW: "₩",
+        BRL: "R$",
+        NGN: "₦",
+        XOF: "CFA",
+        XAF: "FCFA"
       };
+
+      var POPULAR_CURRENCY_CODES = [
+        "USD", "EUR", "GBP", "MAD", "SAR", "AED", "DZD", "TND", "EGP",
+        "KWD", "QAR", "BHD", "OMR", "JOD", "LBP", "IQD", "LYD", "MRU",
+        "TRY", "CAD", "AUD", "CHF", "JPY", "CNY", "INR", "BRL", "NGN", "XOF", "XAF", "ZAR"
+      ];
+
+      var WORLD_CURRENCY_CODES = [
+        "AED", "AFN", "ALL", "AMD", "ANG", "AOA", "ARS", "AUD", "AWG", "AZN",
+        "BAM", "BBD", "BDT", "BGN", "BHD", "BIF", "BMD", "BND", "BOB", "BRL",
+        "BSD", "BTN", "BWP", "BYN", "BZD", "CAD", "CDF", "CHF", "CLP", "CNY",
+        "COP", "CRC", "CUP", "CVE", "CZK", "DJF", "DKK", "DOP", "DZD", "EGP",
+        "ERN", "ETB", "EUR", "FJD", "FKP", "GBP", "GEL", "GHS", "GIP", "GMD",
+        "GNF", "GTQ", "GYD", "HKD", "HNL", "HTG", "HUF", "IDR", "ILS", "INR",
+        "IQD", "IRR", "ISK", "JMD", "JOD", "JPY", "KES", "KGS", "KHR", "KMF",
+        "KPW", "KRW", "KWD", "KYD", "KZT", "LAK", "LBP", "LKR", "LRD", "LSL",
+        "LYD", "MAD", "MDL", "MGA", "MKD", "MMK", "MNT", "MOP", "MRU", "MUR",
+        "MVR", "MWK", "MXN", "MYR", "MZN", "NAD", "NGN", "NIO", "NOK", "NPR",
+        "NZD", "OMR", "PAB", "PEN", "PGK", "PHP", "PKR", "PLN", "PYG", "QAR",
+        "RON", "RSD", "RUB", "RWF", "SAR", "SBD", "SCR", "SDG", "SEK", "SGD",
+        "SHP", "SLE", "SOS", "SRD", "SSP", "STN", "SVC", "SYP", "SZL", "THB",
+        "TJS", "TMT", "TND", "TOP", "TRY", "TTD", "TWD", "TZS", "UAH", "UGX",
+        "USD", "UYU", "UZS", "VES", "VND", "VUV", "WST", "XAF", "XCD", "XCG",
+        "XOF", "XPF", "YER", "ZAR", "ZMW", "ZWG"
+      ];
+
+      function getAllWorldCurrencyCodes() {
+        var seen = {};
+        var merged = [];
+        var list = WORLD_CURRENCY_CODES.slice();
+        try {
+          if (typeof Intl !== "undefined" && typeof Intl.supportedValuesOf === "function") {
+            list = list.concat(Intl.supportedValuesOf("currency"));
+          }
+        } catch (e) {}
+        for (var i = 0; i < list.length; i++) {
+          var code = String(list[i] || "").trim().toUpperCase();
+          if (/^[A-Z]{3}$/.test(code) && code !== "XDR" && code !== "XSU" && !seen[code]) {
+            seen[code] = true;
+            merged.push(code);
+          }
+        }
+        merged.sort();
+        return merged;
+      }
+
+      function getCurrencyDisplayName(code, lang) {
+        try {
+          if (typeof Intl !== "undefined" && typeof Intl.DisplayNames === "function") {
+            var dn = new Intl.DisplayNames([lang || "en"], { type: "currency" });
+            var label = dn.of(code);
+            if (label && label !== code) return label;
+          }
+        } catch (e) {}
+        return "";
+      }
+
+      function renderCurrencySelectOptions() {
+        var lang = state.lang || "en";
+        var currentCur = String(state.currency || "USD").trim().toUpperCase();
+        var allCodes = getAllWorldCurrencyCodes();
+        if (/^[A-Z]{3}$/.test(currentCur) && allCodes.indexOf(currentCur) === -1) {
+          allCodes.unshift(currentCur);
+        }
+
+        var groupLabels = {
+          en: { popular: "Popular Currencies", all: "All Countries & Currencies" },
+          ar: { popular: "العملات الأكثر استخداماً", all: "عملات جميع دول العالم" },
+          fr: { popular: "Devises populaires", all: "Toutes les devises du monde" }
+        };
+        var gl = groupLabels[lang] || groupLabels.en;
+
+        function buildOptionHtml(code) {
+          var cname = getCurrencyDisplayName(code, lang);
+          var text = cname ? (code + " — " + cname) : code;
+          return '<option value="' + escapeHtml(code) + '">' + escapeHtml(text) + "</option>";
+        }
+
+        var popularHtml = '<optgroup label="' + escapeHtml(gl.popular) + '">';
+        for (var i = 0; i < POPULAR_CURRENCY_CODES.length; i++) {
+          popularHtml += buildOptionHtml(POPULAR_CURRENCY_CODES[i]);
+        }
+        popularHtml += "</optgroup>";
+
+        var allHtml = '<optgroup label="' + escapeHtml(gl.all) + '">';
+        for (var j = 0; j < allCodes.length; j++) {
+          allHtml += buildOptionHtml(allCodes[j]);
+        }
+        allHtml += "</optgroup>";
+
+        productCurrencySelect.innerHTML = popularHtml + allHtml;
+        productCurrencySelect.value = currentCur;
+        if (productCurrencySelect.value !== currentCur) {
+          productCurrencySelect.value = "USD";
+          state.currency = "USD";
+        }
+      }
 
       var BUILDER_I18N = {
         en: {
@@ -2473,9 +2621,12 @@
           labelFcFree: "Free Shipping",
           labelFcCod: "Cash on Delivery",
           labelFcPrivacy: "Privacy Policy",
-          btnPlatformExport: "Add to Shopify, YouCan & Other Platforms",
-          platformModalTitle: "Add Landing Page to Shopify, YouCan & Other Platforms",
+          btnPlatformExport: "Export to Shopify, YouCan & All Platforms",
+          btnFreeExportPlatforms: "Export to Platforms",
+          btnSavedExportPlatforms: "Export: Shopify / YouCan / All",
+          platformModalTitle: "Export to Shopify, YouCan & All Platforms",
           platformTabOther: "WordPress / Other",
+          btnDownloadPlatformZip: "Download Standalone Package (.zip)",
           platformModeCode: "Direct Embed Code (HTML / Liquid)",
           platformModeIframe: "Auto-Sync Embed (Iframe Link)",
           btnCopyPlatformCode: "Copy Code",
@@ -2604,9 +2755,12 @@
           labelFcFree: "التوصيل المجاني",
           labelFcCod: "الدفع عند الاستلام",
           labelFcPrivacy: "سياسة الخصوصية",
-          btnPlatformExport: "إضافة إلى Shopify و YouCan والمنصات الأخرى",
-          platformModalTitle: "إضافة صفحة الهبوط إلى Shopify و YouCan والمنصات الأخرى",
+          btnPlatformExport: "تصدير إلى Shopify و YouCan وجميع المنصات الأخرى",
+          btnFreeExportPlatforms: "تصدير للمنصات",
+          btnSavedExportPlatforms: "تصدير: Shopify / YouCan / الكل",
+          platformModalTitle: "تصدير صفحة الهبوط إلى Shopify و YouCan وجميع المنصات",
           platformTabOther: "WordPress / منصات أخرى",
+          btnDownloadPlatformZip: "تحميل الحزمة المستقلة الكاملة (.zip)",
           platformModeCode: "كود التضمين المباشر (HTML / Liquid)",
           platformModeIframe: "تضمين متزامن تلقائياً (Iframe)",
           btnCopyPlatformCode: "نسخ الكود",
@@ -2735,9 +2889,12 @@
           labelFcFree: "Livraison gratuite",
           labelFcCod: "Paiement à la livraison",
           labelFcPrivacy: "Politique de confidentialité",
-          btnPlatformExport: "Ajouter à Shopify, YouCan et autres plateformes",
-          platformModalTitle: "Ajouter la page à Shopify, YouCan et autres plateformes",
+          btnPlatformExport: "Exporter vers Shopify, YouCan et toutes les plateformes",
+          btnFreeExportPlatforms: "Exporter (Plateformes)",
+          btnSavedExportPlatforms: "Exporter : Shopify / YouCan / Tous",
+          platformModalTitle: "Exporter vers Shopify, YouCan et toutes les plateformes",
           platformTabOther: "WordPress / Autres",
+          btnDownloadPlatformZip: "Télécharger le pack autonome (.zip)",
           platformModeCode: "Code d'intégration direct (HTML / Liquid)",
           platformModeIframe: "Intégration synchronisée (Iframe)",
           btnCopyPlatformCode: "Copier le code",
@@ -3380,6 +3537,7 @@
       var domainHelpBtn = document.getElementById("domainHelpBtn");
       var domainLinkFeedback = document.getElementById("domainLinkFeedback");
       var downloadHtmlBtn = document.getElementById("downloadHtmlBtn");
+      var freeLinkPlatformExportBtn = document.getElementById("freeLinkPlatformExportBtn");
       var openPlatformExportBtn = document.getElementById("openPlatformExportBtn");
       var domainHelpModal = document.getElementById("domainHelpModal");
       var domainHelpModalBody = document.getElementById("domainHelpModalBody");
@@ -3391,6 +3549,7 @@
       var closePlatformExportBtn = document.getElementById("closePlatformExportBtn");
       var closePlatformExportFooterBtn = document.getElementById("closePlatformExportFooterBtn");
       var platformTabsGroup = document.getElementById("platformTabsGroup");
+      var downloadPlatformZipBtn = document.getElementById("downloadPlatformZipBtn");
       var platformModeGroup = document.getElementById("platformModeGroup");
       var platformSummaryNote = document.getElementById("platformSummaryNote");
       var platformCodeLabel = document.getElementById("platformCodeLabel");
@@ -3691,14 +3850,14 @@
 
       function formatPriceOnly() {
         var priceVal = (state.price !== "" && state.price !== null && state.price !== undefined) ? String(state.price).trim() : "129";
-        var cur = state.currency || "USD";
+        var cur = (state.currency || "USD").trim().toUpperCase();
         if (state.lang === "ar") {
-          var arLabel = CURRENCY_AR_LABELS[cur] || cur;
+          var arLabel = CURRENCY_AR_LABELS[cur] || getCurrencyDisplayName(cur, "ar") || cur;
           return priceVal + " " + arLabel;
         }
         if (state.lang === "fr") {
-          var frSym = CURRENCY_FR_SYMBOLS[cur] || cur;
-          return cur + " " + priceVal + " " + frSym;
+          var frSym = CURRENCY_FR_SYMBOLS[cur];
+          return (frSym && frSym !== cur) ? (cur + " " + priceVal + " " + frSym) : (cur + " " + priceVal);
         }
         var sym = CURRENCY_SYMBOLS[cur] || cur;
         if (sym === cur) {
@@ -4938,6 +5097,7 @@
           domainLinkFeedback.textContent = t.domainAutoSaved;
           domainLinkFeedback.classList.add("domain-autosave-note");
         }
+        renderCurrencySelectOptions();
         syncFooterConfigUI();
         updateControlActiveStates();
         renderImageManager();
@@ -5097,6 +5257,7 @@
               '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
                 '<button type="button" class="btn btn-sm" data-saved-copy="' + i + '">' + escapeHtml(t.copyBtn) + "</button>" +
                 '<a href="' + escapeHtml(item.link) + '" target="_blank" rel="noopener noreferrer" class="btn btn-grad btn-sm">' + escapeHtml(t.openBtn) + "</a>" +
+                '<button type="button" class="btn btn-sm" data-saved-export="' + i + '">' + escapeHtml(t.btnSavedExportPlatforms) + "</button>" +
                 (item.slug ? '<button type="button" class="btn btn-sm" data-saved-load="' + escapeHtml(item.slug) + '">' + escapeHtml(t.adLoadToEdit) + "</button>" : "") +
                 '<button type="button" class="btn btn-danger btn-sm" data-saved-delete="' + i + '">' + escapeHtml(t.deleteBtn) + "</button>" +
               "</div>" +
@@ -5122,7 +5283,8 @@
         state.description = String(data.description || "");
         state.descriptionHtml = sanitizeRichDescriptionHtml(String(data.descriptionHtml || ""));
         state.price = String(data.price || "129");
-        state.currency = String(data.currency || "USD");
+        state.currency = String(data.currency || "USD").trim().toUpperCase();
+        if (!/^[A-Z]{3}$/.test(state.currency)) state.currency = "USD";
         state.images = Array.isArray(data.images) ? data.images : [];
         state.imageSize = String(data.imageSize || "large");
         state.fontSize = String(data.fontSize || "28");
@@ -5292,6 +5454,38 @@
           var item = list[Number(copyIdx)];
           if (item && item.link) {
             copyTextToClipboard(item.link, target, BUILDER_I18N[state.lang].copyBtn);
+          }
+          return;
+        }
+
+        var exportIdx = target.getAttribute("data-saved-export");
+        if (exportIdx !== null) {
+          var exportList = getAllDisplayLinks();
+          var exportItem = exportList[Number(exportIdx)];
+          if (exportItem && exportItem.slug && exportItem.slug !== state.slug && window.LPCloud) {
+            var origLabel = target.textContent;
+            target.disabled = true;
+            target.textContent = BUILDER_I18N[state.lang].updating;
+            window.LPCloud.loadPublishedPage(exportItem.slug)
+              .then(function (d) {
+                if (d) {
+                  applyLoadedCloudPage(d, exportItem.slug);
+                } else {
+                  savedLinksModal.classList.remove("open");
+                }
+                openPlatformExportModal();
+              })
+              .catch(function () {
+                savedLinksModal.classList.remove("open");
+                openPlatformExportModal();
+              })
+              .finally(function () {
+                target.disabled = false;
+                target.textContent = origLabel;
+              });
+          } else {
+            savedLinksModal.classList.remove("open");
+            openPlatformExportModal();
           }
           return;
         }
@@ -6946,6 +7140,135 @@
         return (bytes / 1024).toFixed(1) + " KB";
       }
 
+      var crc32TableCache = null;
+      function computeCrc32(bytes) {
+        if (!crc32TableCache) {
+          crc32TableCache = new Uint32Array(256);
+          for (var n = 0; n < 256; n++) {
+            var c = n;
+            for (var k = 0; k < 8; k++) {
+              c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+            }
+            crc32TableCache[n] = c >>> 0;
+          }
+        }
+        var crc = 0xffffffff;
+        for (var i = 0; i < bytes.length; i++) {
+          crc = crc32TableCache[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+        }
+        return (crc ^ 0xffffffff) >>> 0;
+      }
+
+      function buildZipBlob(entries) {
+        var encoder = new TextEncoder();
+        var localParts = [];
+        var centralParts = [];
+        var offset = 0;
+
+        for (var i = 0; i < entries.length; i++) {
+          var nameBytes = encoder.encode(entries[i].path);
+          var dataBytes = encoder.encode(entries[i].content);
+          var crc = computeCrc32(dataBytes);
+
+          var localHdr = new Uint8Array(30 + nameBytes.length);
+          var lv = new DataView(localHdr.buffer);
+          lv.setUint32(0, 0x04034b50, true);
+          lv.setUint16(4, 20, true);
+          lv.setUint16(6, 0x0800, true);
+          lv.setUint16(8, 0, true);
+          lv.setUint16(10, 0, true);
+          lv.setUint16(12, 0x5421, true);
+          lv.setUint32(14, crc, true);
+          lv.setUint32(18, dataBytes.length, true);
+          lv.setUint32(22, dataBytes.length, true);
+          lv.setUint16(26, nameBytes.length, true);
+          lv.setUint16(28, 0, true);
+          localHdr.set(nameBytes, 30);
+
+          localParts.push(localHdr, dataBytes);
+
+          var centralHdr = new Uint8Array(46 + nameBytes.length);
+          var cv = new DataView(centralHdr.buffer);
+          cv.setUint32(0, 0x02014b50, true);
+          cv.setUint16(4, 20, true);
+          cv.setUint16(6, 20, true);
+          cv.setUint16(8, 0x0800, true);
+          cv.setUint16(10, 0, true);
+          cv.setUint16(12, 0, true);
+          cv.setUint16(14, 0x5421, true);
+          cv.setUint32(16, crc, true);
+          cv.setUint32(20, dataBytes.length, true);
+          cv.setUint32(24, dataBytes.length, true);
+          cv.setUint16(28, nameBytes.length, true);
+          cv.setUint16(30, 0, true);
+          cv.setUint16(32, 0, true);
+          cv.setUint16(34, 0, true);
+          cv.setUint16(36, 0, true);
+          cv.setUint32(38, 0, true);
+          cv.setUint32(42, offset, true);
+          centralHdr.set(nameBytes, 46);
+
+          centralParts.push(centralHdr);
+          offset += localHdr.length + dataBytes.length;
+        }
+
+        var centralSize = 0;
+        for (var j = 0; j < centralParts.length; j++) {
+          centralSize += centralParts[j].length;
+        }
+
+        var eocd = new Uint8Array(22);
+        var ev = new DataView(eocd.buffer);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(4, 0, true);
+        ev.setUint16(6, 0, true);
+        ev.setUint16(8, entries.length, true);
+        ev.setUint16(10, entries.length, true);
+        ev.setUint32(12, centralSize, true);
+        ev.setUint32(16, offset, true);
+        ev.setUint16(20, 0, true);
+
+        return new Blob(localParts.concat(centralParts, [eocd]), { type: "application/zip" });
+      }
+
+      function downloadStandaloneExportZip() {
+        var slugVal = ensureStateSlug();
+        var prodTitle = getEffectiveProductName();
+        var standaloneHtml = generateStandaloneLandingHTML();
+        var scopedHtml = generateScopedPlatformEmbedHtml();
+        var liquidCode = generateShopifyLiquidSection();
+        var readmeTxt =
+          "# " + prodTitle + "\n\n" +
+          "Standalone multi-platform landing page package.\n\n" +
+          "Files included:\n" +
+          "- index.html & product.html : Upload directly to GitHub Pages, Netlify, Vercel, Cloudflare Pages, or cPanel.\n" +
+          "- shopify/sections/landing-page-pro.liquid : Upload/paste under Shopify Online Store -> Themes -> Edit code -> Sections.\n" +
+          "- shopify/shopify-page.html : Paste inside Shopify Pages (<> Show HTML) or Custom Liquid.\n" +
+          "- youcan/youcan-page.html : Paste inside YouCan Store -> Pages (<>) or Custom HTML.\n" +
+          "- other-platforms/wordpress-embed.html : Paste inside WordPress, WooCommerce, LightFunnels, Wix, or Webflow.\n";
+
+        var zipBlob = buildZipBlob([
+          { path: "index.html", content: standaloneHtml },
+          { path: "product.html", content: standaloneHtml },
+          { path: "shopify/sections/landing-page-pro.liquid", content: liquidCode },
+          { path: "shopify/shopify-page.html", content: scopedHtml },
+          { path: "youcan/youcan-page.html", content: scopedHtml },
+          { path: "other-platforms/wordpress-embed.html", content: scopedHtml },
+          { path: "README.md", content: readmeTxt }
+        ]);
+
+        var blobUrl = URL.createObjectURL(zipBlob);
+        var a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = slugVal + "-standalone-export.zip";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () {
+          URL.revokeObjectURL(blobUrl);
+        }, 10000);
+      }
+
       function renderPlatformExportModal() {
         var lang = state.lang;
         var tabBtns = platformTabsGroup.querySelectorAll("button[data-platform]");
@@ -6961,6 +7284,8 @@
           modeBtns[j].classList.toggle("active", isModeSel);
         }
 
+        platformModeGroup.style.display = "flex";
+
         var codeStr = selectedEmbedMode === "iframe"
           ? generateIframeEmbedCode()
           : generateScopedPlatformEmbedHtml();
@@ -6975,25 +7300,25 @@
         var copyContent = {
           ar: {
             shopify: {
-              summaryCode: "كود Shopify جاهز ومعزول تماماً لا يؤثر على رأس أو ألوان متجرك. انسخه للصقه في Custom Liquid أو صفحات Shopify (<>)، أو حمّل ملف القسم (.liquid) لإضافته من مخصص القالب.",
+              summaryCode: "كود Shopify جاهز ومعزول تماماً لا يؤثر على رأس أو ألوان متجرك. انسخه في Custom Liquid / صفحات Shopify (<>)، أو حمّل ملف القسم (.liquid) أو الحزمة (.zip).",
               summaryIframe: "كود تضمين متزامن تلقائياً عبر رابطك المجاني — أي تعديل تجريه هنا ينعكس فوراً في متجر Shopify دون إعادة نسخ الكود.",
               labelCode: "كود التضمين الجاهز لـ Shopify (Custom Liquid / HTML):",
               labelIframe: "كود التضمين التلقائي لـ Shopify (Iframe):",
               steps: [
-                { title: "1. افتح لوحة تحكم Shopify", desc: "من القائمة الرئيسية اختر Online Store -> Pages -> Add page (أو Themes -> Customize لإضافته داخل الصفحة الرئيسية أو صفحة المنتج)." },
-                { title: "2. الصق الكود أو أضف ملف (.liquid)", desc: "للمتجر عبر Custom Liquid أو محرر الصفحة (<>) انسخ الكود بالأعلى والصقه مباشرة. ولإضافته كقسم رسمي في القالب حمّل ملف (.liquid) وأضفه من Edit code -> Sections باسم landing-page-pro." },
-                { title: "3. فعّل الصفحة واحفظ", desc: "من Customize اضغط Add section واختر Landing Page Pro (أو Custom Liquid) ثم اضغط Save." }
+                { title: "1. التثبيت من قسم شوبيفاي (.liquid) أو الحزمة (.zip)", desc: "حمّل ملف (.liquid) وأضف القسم في Online Store -> Themes -> Edit code -> Sections باسم landing-page-pro." },
+                { title: "2. أو اللصق السريع في صفحات Shopify / Custom Liquid", desc: "انسخ الكود أعلاه والصقه داخل Custom Liquid في المحرر أو في Pages عبر عرض الكود (<>)." },
+                { title: "3. التفعيل في المتجر", desc: "من Themes -> Customize اضغط Add section واختر Landing Page Pro (أو Custom Liquid) ثم اضغط Save." }
               ]
             },
             youcan: {
-              summaryCode: "كود HTML + CSS + JS معزول بالكامل لمتاجر YouCan — يعمل داخل صفحات المتجر أو قسم Custom HTML بدون تعارض مع تصميم قالب يوكان أو سلة الطلب.",
+              summaryCode: "كود HTML + CSS + JS معزول بالكامل لمتاجر YouCan — انسخه والصقه في صفحات المتجر (<>) أو Custom HTML بدون أي تعارض.",
               summaryIframe: "كود تضمين خفيف ومتزامن تلقائياً مع صفحتك السحابية في YouCan — مثالي إذا كانت لديك صور كثيرة أو كنت تعدل السعر والوصف باستمرار.",
               labelCode: "كود صفحة الهبوط الجاهز لـ YouCan:",
               labelIframe: "كود التضمين التلقائي لـ YouCan (Iframe):",
               steps: [
-                { title: "1. انسخ الكود من الأعلى", desc: "اختر كود التضمين المباشر (أو التضمين التلقائي Iframe ليتحدث تلقائياً)، ثم اضغط على «نسخ الكود»." },
-                { title: "2. افتح متجر YouCan وأضف صفحة أو قسماً", desc: "في لوحة تحكم YouCan انتقل إلى Store -> Pages -> Add Page (أو إلى Theme Customizer -> Custom HTML section)." },
-                { title: "3. بدّل إلى عرض الكود (<>) والصق", desc: "اضغط على أيقونة الكود المصدري (<>) في المحرر، الصق الكود ثم احفظ وانشر الصفحة وشارك رابطها في إعلاناتك." }
+                { title: "1. افتح صفحات المتجر في YouCan", desc: "في لوحة تحكم YouCan انتقل إلى Store -> Pages -> Add Page (أو Theme Customizer -> Custom HTML)." },
+                { title: "2. بدّل إلى عرض الكود (<>) والصق", desc: "اضغط على أيقونة الكود (<>) في المحرر، ثم الصق الكود الذي نسخته." },
+                { title: "3. احفظ وانشر الصفحة", desc: "اضغط حفظ ثم نشر لتظهر صفحة الهبوط مباشرة لزبائن متجرك." }
               ]
             },
             other: {
@@ -7002,35 +7327,35 @@
               labelCode: "كود التضمين الشامل (HTML + CSS + JS):",
               labelIframe: "كود التضمين التلقائي الشامل (Iframe):",
               steps: [
-                { title: "1. في WordPress / Elementor / WooCommerce", desc: "أضف مكوّن «Custom HTML» (أو Elementor HTML Widget) داخل الصفحة أو وصف المنتج ثم الصق الكود واضغط تحديث." },
+                { title: "1. في WordPress / Elementor / WooCommerce", desc: "أضف مكوّن Custom HTML في الصفحة والصق الكود مباشرة." },
                 { title: "2. في LightFunnels / Wix / Webflow", desc: "اسحب عنصر Embed / Custom HTML إلى مساحة الصفحة، الصق الكود واحفظ التغييرات." },
-                { title: "3. ربط الطلبات بمتجرك", desc: "فعّل خيار «المتجر» أو «الواتساب» في قسم معلومات التواصل بالأعلى لتوجيه الزبون مباشرة إلى متجرك أو واتساب عند تأكيد الطلب." }
+                { title: "3. ربط الطلبات بمتجرك", desc: "فعّل خيار «المتجر» أو «الواتساب» في قسم معلومات التواصل بالأعلى لتوجيه الزبون مباشرة عند تأكيد الطلب." }
               ]
             },
-            largeHint: "ملاحظة: الكود المباشر يحتوي على الصور مدمجة (حجمه " + formatBytesLabel(codeStr) + "). إذا وضع محرر المتجر حداً لطول النص، اختر «تضمين متزامن تلقائياً (Iframe)» بالأعلى.",
-            readyHint: "تلميح: تأكد من تفعيل الواتساب أو رابط المتجر في «معلومات التواصل» لاستقبال طلبات الزبائن مباشرة."
+            largeHint: "ملاحظة: الكود المباشر يحتوي على الصور مدمجة (حجمه " + formatBytesLabel(codeStr) + "). يمكنك أيضاً تحميل الحزمة المستقلة (.zip) أو اختيار تضمين Iframe.",
+            readyHint: "تلميح: اضغط «نسخ الكود» أو «تحميل الحزمة المستقلة الكاملة (.zip)» لتصدير الصفحة بدون أي إعدادات."
           },
           en: {
             shopify: {
-              summaryCode: "Self-contained, CSS-scoped Shopify code that will never override your theme header or styles. Paste into Custom Liquid / Shopify Pages (<>), or download the (.liquid) section for Theme Customizer.",
+              summaryCode: "Standalone CSS-scoped Shopify code that never overrides your theme header or styles. Paste into Custom Liquid / Pages (<>), or download the (.liquid) / (.zip) bundle.",
               summaryIframe: "Lightweight auto-sync embed powered by your Free Link — any edits made here reflect automatically on your Shopify store.",
               labelCode: "Shopify Ready Embed Code (Custom Liquid / HTML):",
               labelIframe: "Shopify Auto-Sync Embed (Iframe):",
               steps: [
-                { title: "1. Open Shopify Admin", desc: "Go to Online Store -> Pages -> Add page (<> Show HTML) or open Themes -> Customize." },
-                { title: "2. Paste Code or Install (.liquid) Section", desc: "Copy the code above to paste directly into a Custom Liquid block or Page HTML (<>). Or download the (.liquid) file above and upload/paste it under Edit code -> Sections -> landing-page-pro." },
-                { title: "3. Save & Publish", desc: "In Theme Customizer, click Add section -> Landing Page Pro (or Custom Liquid) on your page or product template, then Save." }
+                { title: "1. Install via Shopify Section (.liquid) or (.zip)", desc: "Download the (.liquid) file and add it under Online Store -> Themes -> Edit code -> Sections (landing-page-pro)." },
+                { title: "2. Or Paste into Custom Liquid / Pages", desc: "Copy the code above and paste it into a Custom Liquid block or Shopify Pages using Show HTML (<>)." },
+                { title: "3. Enable in Theme Customizer", desc: "Open Customize, click Add section -> Landing Page Pro (or Custom Liquid), and Save." }
               ]
             },
             youcan: {
-              summaryCode: "Scoped HTML + CSS + JS built cleanly for YouCan stores — works in YouCan Pages (<> Code View) or Custom HTML sections without breaking your YouCan theme.",
+              summaryCode: "Scoped HTML + CSS + JS built cleanly for YouCan stores — copy and paste into YouCan Pages (<> Code View) or Custom HTML.",
               summaryIframe: "Lightweight auto-sync Iframe embed for YouCan — ideal if you uploaded several photos or update your price/offer frequently.",
               labelCode: "YouCan Ready Embed Code:",
               labelIframe: "YouCan Auto-Sync Embed (Iframe):",
               steps: [
-                { title: "1. Copy the code above", desc: "Choose Direct Embed Code (or Auto-Sync Iframe to keep edits synced automatically) and click Copy Code." },
-                { title: "2. Open YouCan Pages or Theme Customizer", desc: "In your YouCan seller dashboard go to Store -> Pages -> Add Page (or Theme -> Custom HTML block)." },
-                { title: "3. Switch to Source Code (<>) & Paste", desc: "Click the source code icon (<>) in the editor, paste the code, save and publish your page." }
+                { title: "1. Open YouCan Pages / Customizer", desc: "In your YouCan seller dashboard go to Store -> Pages -> Add Page (or Theme -> Custom HTML block)." },
+                { title: "2. Switch to Source Code (<>) & Paste", desc: "Click the source code icon (<>) in the editor and paste the code." },
+                { title: "3. Save & Publish", desc: "Save and publish the page so customers can view and order right inside your YouCan store." }
               ]
             },
             other: {
@@ -7039,35 +7364,35 @@
               labelCode: "Universal Embed Code (HTML + CSS + JS):",
               labelIframe: "Universal Auto-Sync Embed (Iframe):",
               steps: [
-                { title: "1. WordPress / WooCommerce / Elementor", desc: "Add a Custom HTML block (or Elementor HTML widget) on your page, paste the code, and publish." },
+                { title: "1. WordPress / WooCommerce / Elementor", desc: "Add a Custom HTML block to your page and paste the code." },
                 { title: "2. LightFunnels / Wix / Webflow", desc: "Drop an Embed Code / Custom HTML element into your canvas, paste the code, and save." },
                 { title: "3. Route customer orders to your store", desc: "Enable Store URL or WhatsApp under Contact Information in the builder so orders route right where you want." }
               ]
             },
-            largeHint: "Note: Inline images make this snippet " + formatBytesLabel(codeStr) + ". If your store editor limits text length, switch to Auto-Sync Embed (Iframe) above.",
-            readyHint: "Tip: Enable Store URL or WhatsApp under Contact Information so order confirmations go straight to your store or WhatsApp."
+            largeHint: "Note: Inline images make this snippet " + formatBytesLabel(codeStr) + ". Use Download (.zip) or Auto-Sync Embed (Iframe) for lighter pasting.",
+            readyHint: "Tip: Copy the code or download the Standalone Package (.zip) anytime — zero configuration required."
           },
           fr: {
             shopify: {
-              summaryCode: "Code Shopify isolé qui ne modifie pas l'en-tête ni les styles de votre thème. Collez-le dans Custom Liquid / Pages (<>), ou téléchargez la section (.liquid) pour l'éditeur de thème.",
+              summaryCode: "Code Shopify isolé qui ne modifie pas votre thème. Collez dans Custom Liquid / Pages (<>), ou téléchargez le fichier (.liquid) / pack (.zip).",
               summaryIframe: "Intégration synchronisée automatiquement via votre lien gratuit — chaque modification ici se met à jour sur Shopify.",
               labelCode: "Code prêt pour Shopify (Custom Liquid / HTML) :",
               labelIframe: "Intégration Shopify synchronisée (Iframe) :",
               steps: [
-                { title: "1. Ouvrez l'admin Shopify", desc: "Allez dans Boutique en ligne -> Pages -> Ajouter une page (<>) ou Thèmes -> Personnaliser." },
-                { title: "2. Collez le code ou ajoutez la section (.liquid)", desc: "Copiez le code ci-dessus pour l'utiliser dans un bloc Custom Liquid ou une Page (<>). Ou téléchargez le fichier (.liquid) pour Modifier le code -> Sections -> landing-page-pro." },
-                { title: "3. Enregistrez et publiez", desc: "Dans Thèmes -> Personnaliser, cliquez sur Ajouter une section -> Landing Page Pro (ou Custom Liquid) puis enregistrez." }
+                { title: "1. Installez la section (.liquid / .zip)", desc: "Téléchargez le fichier (.liquid) et importez-le dans Boutique en ligne -> Thèmes -> Modifier le code -> Sections -> landing-page-pro." },
+                { title: "2. Ou collez dans Custom Liquid / Pages", desc: "Copiez le code ci-dessus et collez-le dans Custom Liquid ou Pages via Afficher le HTML (<>)." },
+                { title: "3. Publiez sur votre boutique", desc: "Dans Thèmes -> Personnaliser, ajoutez Landing Page Pro (ou Custom Liquid) puis enregistrez." }
               ]
             },
             youcan: {
-              summaryCode: "Code HTML + CSS + JS isolé pour YouCan — fonctionne dans Pages (<>) ou Custom HTML sans casser le design du thème YouCan.",
+              summaryCode: "Code HTML + CSS + JS isolé pour YouCan — copiez et collez dans Pages (<>) / Custom HTML sans casser votre thème YouCan.",
               summaryIframe: "Intégration Iframe légère et synchronisée pour YouCan — idéale si vous avez plusieurs images ou modifiez souvent vos offres.",
               labelCode: "Code prêt pour YouCan :",
               labelIframe: "Intégration YouCan synchronisée (Iframe) :",
               steps: [
-                { title: "1. Copiez le code ci-dessus", desc: "Choisissez le code direct (ou Iframe synchronisé) puis cliquez sur Copier le code." },
-                { title: "2. Ouvrez YouCan Pages ou Thème", desc: "Dans votre tableau YouCan, allez dans Boutique -> Pages -> Ajouter une page (ou bloc HTML personnalisé)." },
-                { title: "3. Passez en mode Code (<>) et collez", desc: "Cliquez sur l'icône code source (<>), collez le code, enregistrez et publiez." }
+                { title: "1. Ouvrez YouCan Pages / Thème", desc: "Dans votre tableau YouCan, allez dans Boutique -> Pages -> Ajouter une page (ou bloc HTML personnalisé)." },
+                { title: "2. Passez en mode Code (<>) et collez", desc: "Cliquez sur l'icône code source (<>) et collez le code." },
+                { title: "3. Enregistrez et publiez", desc: "Enregistrez puis publiez la page sur votre boutique YouCan." }
               ]
             },
             other: {
@@ -7076,13 +7401,13 @@
               labelCode: "Code universel (HTML + CSS + JS) :",
               labelIframe: "Intégration Iframe universelle :",
               steps: [
-                { title: "1. WordPress / WooCommerce / Elementor", desc: "Ajoutez un bloc HTML personnalisé (ou widget HTML Elementor), collez le code et publiez." },
+                { title: "1. WordPress / WooCommerce / Elementor", desc: "Ajoutez un bloc HTML personnalisé sur votre page et collez le code." },
                 { title: "2. LightFunnels / Wix / Webflow", desc: "Ajoutez un élément Embed / HTML personnalisé, collez le code et enregistrez." },
                 { title: "3. Connectez vos commandes", desc: "Activez Boutique ou WhatsApp dans Informations de contact pour recevoir les commandes directement." }
               ]
             },
-            largeHint: "Note : Les images intégrées pèsent " + formatBytesLabel(codeStr) + ". Si l'éditeur limite la taille, utilisez l'option Iframe ci-dessus.",
-            readyHint: "Astuce : Activez votre lien Boutique ou WhatsApp dans Informations de contact pour recevoir vos commandes."
+            largeHint: "Note : Les images intégrées pèsent " + formatBytesLabel(codeStr) + ". Utilisez le pack (.zip) ou Iframe pour plus de légèreté.",
+            readyHint: "Astuce : Copiez le code ou téléchargez le pack autonome (.zip) directement sans configuration."
           }
         };
 
@@ -7121,6 +7446,7 @@
       }
 
       openPlatformExportBtn.addEventListener("click", openPlatformExportModal);
+      freeLinkPlatformExportBtn.addEventListener("click", openPlatformExportModal);
 
       closePlatformExportBtn.addEventListener("click", function () {
         platformExportModal.classList.remove("open");
@@ -7162,6 +7488,8 @@
           renderPlatformExportModal();
         }
       });
+
+      downloadPlatformZipBtn.addEventListener("click", downloadStandaloneExportZip);
 
       copyPlatformCodeBtn.addEventListener("click", function () {
         copyTextToClipboard(
@@ -7272,7 +7600,6 @@
           if (rawDraft) {
             var parsed = JSON.parse(rawDraft);
             if (parsed && typeof parsed === "object") {
-              if (parsed.lang === "en" || parsed.lang === "ar" || parsed.lang === "fr") state.lang = parsed.lang;
               if (typeof parsed.theme === "string" && LP_THEMES[parsed.theme]) state.theme = parsed.theme;
               if (parsed.customColors && typeof parsed.customColors === "object") {
                 state.customColors = {
@@ -7287,7 +7614,9 @@
               if (typeof parsed.description === "string") state.description = parsed.description;
               if (typeof parsed.descriptionHtml === "string") state.descriptionHtml = sanitizeRichDescriptionHtml(parsed.descriptionHtml);
               if (parsed.price !== undefined && parsed.price !== null) state.price = String(parsed.price);
-              if (typeof parsed.currency === "string") state.currency = parsed.currency;
+              if (typeof parsed.currency === "string" && /^[A-Z]{3}$/i.test(parsed.currency.trim())) {
+                state.currency = parsed.currency.trim().toUpperCase();
+              }
               if (Array.isArray(parsed.images)) state.images = parsed.images;
               if (typeof parsed.imageSize === "string") state.imageSize = parsed.imageSize;
               if (parsed.fontSize !== undefined) state.fontSize = String(parsed.fontSize);

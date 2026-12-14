@@ -74,9 +74,10 @@
         },
         "currency": {
           "type": "string",
-          "description": "Currency code.",
-          "enum": ["USD", "EUR", "GBP", "SAR", "AED", "MAD"],
-          "maxLength": 6
+          "description": "ISO 4217 3-letter currency code.",
+          "minLength": 3,
+          "maxLength": 3,
+          "pattern": "^[A-Z]{3}$"
         },
         "images": {
           "type": "array",

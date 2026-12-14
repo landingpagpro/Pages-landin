@@ -266,9 +266,8 @@ async function syncFreeLink(
     .filter((r) => r.name && r.text);
 
   const allowedTheme = /^[a-z0-9-]{1,40}$/.test(input.theme || "") ? input.theme : "purple-pink";
-  const allowedCurrency = ["USD", "EUR", "GBP", "SAR", "AED", "MAD"].includes(input.currency)
-    ? input.currency
-    : "USD";
+  const rawCurrency = String(input.currency || "").trim().toUpperCase();
+  const allowedCurrency = /^[A-Z]{3}$/.test(rawCurrency) ? rawCurrency : "USD";
   const allowedImgSize = ["full", "large", "medium", "small"].includes(input.imageSize)
     ? input.imageSize
     : "large";

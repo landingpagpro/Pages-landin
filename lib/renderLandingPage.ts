@@ -939,7 +939,7 @@ function resolveTheme(page: PublishedPageData): ThemeTokens {
 
 function formatPriceText(page: PublishedPageData): string {
   const priceVal = (page.price || "129").trim();
-  const cur = page.currency || "USD";
+  const cur = (page.currency || "USD").trim().toUpperCase();
   if (page.lang === "ar") {
     const arMap: Record<string, string> = {
       USD: "دولار",
@@ -948,27 +948,85 @@ function formatPriceText(page: PublishedPageData): string {
       SAR: "ر.س",
       AED: "د.إ",
       MAD: "د.م",
+      DZD: "د.ج",
+      TND: "د.ت",
+      EGP: "ج.م",
+      KWD: "د.ك",
+      QAR: "ر.ق",
+      BHD: "د.ب",
+      OMR: "ر.ع",
+      JOD: "د.أ",
+      LBP: "ل.ل",
+      IQD: "د.ع",
+      SYP: "ل.س",
+      YER: "ر.ي",
+      LYD: "د.ل",
+      SDG: "ج.س",
+      MRU: "أوقية",
+      TRY: "ليرة تركية",
+      CAD: "دولار كندي",
+      AUD: "دولار أسترالي",
+      CHF: "فرنك سويسري",
+      JPY: "ين",
+      CNY: "يوان",
+      INR: "روبية",
+      BRL: "ريال برازيلي",
+      RUB: "روبل",
     };
-    return `${priceVal} ${arMap[cur] || cur}`;
+    let arUnit = arMap[cur];
+    if (!arUnit) {
+      try {
+        arUnit = new Intl.DisplayNames(["ar"], { type: "currency" }).of(cur) || cur;
+      } catch {
+        arUnit = cur;
+      }
+    }
+    return `${priceVal} ${arUnit}`;
   }
   if (page.lang === "fr") {
     const frMap: Record<string, string> = {
       USD: "$",
       EUR: "€",
       GBP: "£",
-      SAR: "SAR",
-      AED: "AED",
       MAD: "DH",
+      JPY: "¥",
+      CNY: "¥",
+      TRY: "₺",
+      INR: "₹",
+      KRW: "₩",
+      BRL: "R$",
+      NGN: "₦",
+      XOF: "CFA",
+      XAF: "FCFA",
     };
-    return `${cur} ${priceVal} ${frMap[cur] || cur}`;
+    const frSym = frMap[cur];
+    return frSym && frSym !== cur ? `${cur} ${priceVal} ${frSym}` : `${cur} ${priceVal}`;
   }
   const enMap: Record<string, string> = {
     USD: "$",
     EUR: "€",
     GBP: "£",
-    SAR: "SAR",
-    AED: "AED",
-    MAD: "MAD",
+    JPY: "¥",
+    CNY: "¥",
+    TRY: "₺",
+    INR: "₹",
+    KRW: "₩",
+    BRL: "R$",
+    NGN: "₦",
+    CAD: "CA$",
+    AUD: "A$",
+    NZD: "NZ$",
+    HKD: "HK$",
+    SGD: "S$",
+    MXN: "MX$",
+    ZAR: "R",
+    PLN: "zł",
+    THB: "฿",
+    VND: "₫",
+    PHP: "₱",
+    UAH: "₴",
+    ILS: "₪",
+    GHS: "₵",
   };
   const sym = enMap[cur] || cur;
   return sym === cur ? `${cur} ${priceVal}` : `${cur} ${priceVal} ${sym}`;
